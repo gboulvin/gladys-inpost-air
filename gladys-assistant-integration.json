@@ -1,16 +1,18 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "InPost Air",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Air quality measured by InPost Paczkomat sensors: PM2.5, PM10, temperature",
+    "fr": "Intégration InPost Air pour Gladys Assistant.",
+    "de": "InPost Air-Integration für Gladys Assistant.",
+    "es": "Integración de InPost Air para Gladys Assistant."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-inpost-air:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
+  "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-inpost-air/main/cover.png",
+  "categories": ["environment"],
   "transports": ["local", "cloud"],
   "config_schema": [
     {
