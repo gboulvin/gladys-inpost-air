@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the InPost Air integration, created from the Gladys JavaScript template.
+- InPost Air integration: PM2.5, PM10, temperature, humidity and pressure of InPost Paczkomat parcel lockers, read from the public InPost points API (cloud, Poland).
+- `air_quality_alert` scene trigger, `refresh_air_data` scene action and `air_quality` dashboard widget.
+- "Test a parcel locker" configuration action and texts and documentation in English, French, German and Spanish.
+
+### Changed
+
+- Checked `@gladysassistant/integration-sdk`: `0.16.1` is already the latest version.
+
+### Removed
+
+- The demonstration devices and the Open-Meteo example of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-inpost-air/commits/main

@@ -2,92 +2,58 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
+import { lockerDeviceId } from '../src/devices/locker.js';
 import { normalizeConfig } from '../src/config.js';
+import { mockInpost } from './helpers/inpost.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
-const config = normalizeConfig();
+const config = normalizeConfig({ lockers: 'POZ243M' });
 
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
-const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
-
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+test('the air_quality_alert data only carries declared keys', async (t) => {
+  const { createPoller, buildDiscoveredDevices } = await import('../src/devices/index.js');
+  let pm25 = 5;
+  mockInpost(t, () => ({
+    current: { values: [{ name: 'PM25', value: pm25 }] },
+  }));
   const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
-
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
-  }
-});
-
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
-  }
+  const cfg = normalizeConfig({ lockers: 'DECL1' });
+  const [device] = buildDiscoveredDevices(gladys, cfg);
+  await createPoller()(gladys, device, cfg);
+  pm25 = 99;
+  await createPoller()(gladys, device, cfg);
   const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
+  const trigger = manifest.scene_triggers.find((entry) => entry.key === 'air_quality_alert');
+  const declared = [...trigger.fields, ...trigger.variables].map((entry) => entry.key);
   for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
+    assert.ok(declared.includes(key), `data.${key} is not declared`);
+    assert.notEqual(typeof value, 'object');
   }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
+});
+
+test('refresh_air_data publishes the states and returns declared outputs, no event', async (t) => {
+  mockInpost(t);
+  const gladys = createFakeGladys();
+  const device = lockerDeviceId(gladys, 'POZ243M');
+  const outputs = await SCENE_ACTIONS.refresh_air_data(gladys, { fields: { device }, config });
+  assert.deepEqual(outputs, {
+    pm25: 12.5,
+    pm10: 20,
+    temperature: 4.2,
+    air_quality_level: 'GOOD',
+  });
+  const declared = manifest.scene_actions[0].outputs.map((o) => o.key);
+  for (const key of Object.keys(outputs)) assert.ok(declared.includes(key));
+  assert.equal(gladys.fake.lastState(`${device}:pm25`), 12.5);
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+});
+
+test('refresh_air_data fails for a device that is not a configured locker', async () => {
+  const gladys = createFakeGladys();
+  await assert.rejects(
+    SCENE_ACTIONS.refresh_air_data(gladys, { fields: { device: 'other' }, config }),
+    /not a configured/,
   );
-});
-
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
-  }
-});
-
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: false });
 });
