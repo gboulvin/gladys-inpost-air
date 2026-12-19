@@ -2,7 +2,7 @@
 
 Air quality measured by InPost Paczkomat sensors: PM2.5, PM10, temperature
 
-_Intégration InPost Air pour Gladys Assistant._
+_Qualité de l'air des Paczkomats InPost (PM2.5, PM10, température)._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

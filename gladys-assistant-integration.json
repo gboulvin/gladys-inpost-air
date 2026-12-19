@@ -4,100 +4,144 @@
   "name": "InPost Air",
   "description": {
     "en": "Air quality measured by InPost Paczkomat sensors: PM2.5, PM10, temperature",
-    "fr": "Intégration InPost Air pour Gladys Assistant.",
-    "de": "InPost Air-Integration für Gladys Assistant.",
-    "es": "Integración de InPost Air para Gladys Assistant."
+    "fr": "Qualité de l'air des Paczkomats InPost : PM2.5, PM10, température et plus",
+    "de": "Luftqualität der InPost-Paczkomaten: PM2,5, PM10, Temperatur und mehr",
+    "es": "Calidad del aire de los Paczkomats de InPost: PM2.5, PM10, temperatura y más"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-inpost-air:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-inpost-air/main/cover.png",
   "categories": ["environment"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["PL"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enter the code of the InPost Paczkomat lockers to follow (printed on the locker or in the InPost app). No account, no API key.",
+        "fr": "Saisissez le code des Paczkomats InPost à suivre (inscrit sur le Paczkomat ou dans l'app InPost). Pas de compte, pas de clé d'API.",
+        "de": "Geben Sie den Code der zu überwachenden InPost-Paczkomaten ein (am Paczkomat oder in der InPost-App). Kein Konto, kein API-Schlüssel.",
+        "es": "Introduce el código de los Paczkomats de InPost a seguir (en el buzón o en la app de InPost). Sin cuenta ni clave de API."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "lockers",
+      "type": "string",
+      "label": {
+        "en": "Parcel locker codes",
+        "fr": "Codes des Paczkomats",
+        "de": "Paczkomat-Codes",
+        "es": "Códigos de Paczkomat"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "One or more codes separated by commas (up to 20). Only lockers with an air sensor give data.",
+        "fr": "Un ou plusieurs codes séparés par des virgules (20 maximum). Seuls les Paczkomats avec capteur d'air donnent des données.",
+        "de": "Ein oder mehrere durch Kommas getrennte Codes (maximal 20). Nur Paczkomaten mit Luftsensor liefern Daten.",
+        "es": "Uno o varios códigos separados por comas (máximo 20). Solo los Paczkomats con sensor de aire dan datos."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "placeholder": {
+        "en": "e.g. POZ243M, AJE01BAPP",
+        "fr": "ex. POZ243M, AJE01BAPP",
+        "de": "z. B. POZ243M, AJE01BAPP",
+        "es": "p. ej. POZ243M, AJE01BAPP"
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the sensors are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des capteurs, en secondes (une minute minimum).",
+        "de": "Wie oft die Sensoren gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de los sensores, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 600,
       "min": 60,
       "max": 3600
+    },
+    {
+      "key": "pm25_alert",
+      "type": "number",
+      "label": {
+        "en": "PM2.5 alert threshold (µg/m³)",
+        "fr": "Seuil d'alerte PM2.5 (µg/m³)",
+        "de": "PM2,5-Warnschwelle (µg/m³)",
+        "es": "Umbral de alerta PM2.5 (µg/m³)"
+      },
+      "description": {
+        "en": "The air quality alert trigger fires when PM2.5 rises above this value.",
+        "fr": "Le déclencheur d'alerte se déclenche quand les PM2.5 dépassent cette valeur.",
+        "de": "Der Warn-Auslöser feuert, wenn PM2,5 diesen Wert überschreitet.",
+        "es": "El disparador de alerta salta cuando las PM2.5 superan este valor."
+      },
+      "required": false,
+      "default": 25,
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "key": "pm10_alert",
+      "type": "number",
+      "label": {
+        "en": "PM10 alert threshold (µg/m³)",
+        "fr": "Seuil d'alerte PM10 (µg/m³)",
+        "de": "PM10-Warnschwelle (µg/m³)",
+        "es": "Umbral de alerta PM10 (µg/m³)"
+      },
+      "description": {
+        "en": "The air quality alert trigger fires when PM10 rises above this value.",
+        "fr": "Le déclencheur d'alerte se déclenche quand les PM10 dépassent cette valeur.",
+        "de": "Der Warn-Auslöser feuert, wenn PM10 diesen Wert überschreitet.",
+        "es": "El disparador de alerta salta cuando las PM10 superan este valor."
+      },
+      "required": false,
+      "default": 50,
+      "min": 1,
+      "max": 1000
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "test_locker",
+      "label": {
+        "en": "Test a parcel locker",
+        "fr": "Tester un Paczkomat",
+        "de": "Paczkomat testen",
+        "es": "Probar un Paczkomat"
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "locker",
+          "type": "string",
+          "label": {
+            "en": "Parcel locker code",
+            "fr": "Code du Paczkomat",
+            "de": "Paczkomat-Code",
+            "es": "Código del Paczkomat"
+          },
+          "placeholder": {
+            "en": "e.g. POZ243M",
+            "fr": "ex. POZ243M",
+            "de": "z. B. POZ243M",
+            "es": "p. ej. POZ243M"
+          },
           "required": true
         }
       ]
@@ -105,75 +149,193 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "air_quality_alert",
+      "label": {
+        "en": "Air quality alert",
+        "fr": "Alerte qualité de l'air",
+        "de": "Luftqualitäts-Warnung",
+        "es": "Alerta de calidad del aire"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "PM2.5 or PM10 rose above its alert threshold at a parcel locker.",
+        "fr": "Les PM2.5 ou PM10 ont dépassé leur seuil d'alerte à un Paczkomat.",
+        "de": "PM2,5 oder PM10 hat an einem Paczkomaten die Warnschwelle überschritten.",
+        "es": "Las PM2.5 o PM10 superaron su umbral de alerta en un Paczkomat."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Parcel locker",
+            "fr": "Paczkomat",
+            "de": "Paczkomat",
+            "es": "Paczkomat"
+          }
         },
         {
-          "key": "target",
+          "key": "pollutant",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Pollutant",
+            "fr": "Polluant",
+            "de": "Schadstoff",
+            "es": "Contaminante"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "pm25",
+              "label": { "en": "PM2.5", "fr": "PM2.5", "de": "PM2,5", "es": "PM2.5" }
+            },
+            { "value": "pm10", "label": { "en": "PM10", "fr": "PM10", "de": "PM10", "es": "PM10" } }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "pollutant",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": { "en": "Pollutant", "fr": "Polluant", "de": "Schadstoff", "es": "Contaminante" }
+        },
+        {
+          "key": "value",
+          "type": "number",
+          "label": {
+            "en": "Measured value (µg/m³)",
+            "fr": "Valeur mesurée (µg/m³)",
+            "de": "Messwert (µg/m³)",
+            "es": "Valor medido (µg/m³)"
+          }
+        },
+        {
+          "key": "limit",
+          "type": "number",
+          "label": {
+            "en": "Alert threshold (µg/m³)",
+            "fr": "Seuil d'alerte (µg/m³)",
+            "de": "Warnschwelle (µg/m³)",
+            "es": "Umbral de alerta (µg/m³)"
+          }
+        },
+        {
+          "key": "locker",
+          "type": "string",
+          "label": {
+            "en": "Locker code",
+            "fr": "Code du Paczkomat",
+            "de": "Paczkomat-Code",
+            "es": "Código del Paczkomat"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_air_data",
+      "label": {
+        "en": "Refresh air data",
+        "fr": "Actualiser les données d'air",
+        "de": "Luftdaten aktualisieren",
+        "es": "Actualizar datos del aire"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read a parcel locker now and publish its values.",
+        "fr": "Lit un Paczkomat maintenant et publie ses valeurs.",
+        "de": "Liest einen Paczkomaten jetzt und veröffentlicht die Werte.",
+        "es": "Lee un Paczkomat ahora y publica sus valores."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Parcel locker",
+            "fr": "Paczkomat",
+            "de": "Paczkomat",
+            "es": "Paczkomat"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "pm25",
+          "type": "number",
+          "label": {
+            "en": "PM2.5 (µg/m³)",
+            "fr": "PM2.5 (µg/m³)",
+            "de": "PM2,5 (µg/m³)",
+            "es": "PM2.5 (µg/m³)"
+          }
+        },
+        {
+          "key": "pm10",
+          "type": "number",
+          "label": {
+            "en": "PM10 (µg/m³)",
+            "fr": "PM10 (µg/m³)",
+            "de": "PM10 (µg/m³)",
+            "es": "PM10 (µg/m³)"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "air_quality_level",
+          "type": "string",
+          "label": {
+            "en": "Air quality level",
+            "fr": "Niveau de qualité de l'air",
+            "de": "Luftqualitätsstufe",
+            "es": "Nivel de calidad del aire"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "air_quality",
+      "label": {
+        "en": "Locker air quality",
+        "fr": "Qualité de l'air d'un Paczkomat",
+        "de": "Luftqualität eines Paczkomaten",
+        "es": "Calidad del aire de un Paczkomat"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Live PM2.5, PM10 and temperature of a parcel locker, with a refresh button.",
+        "fr": "PM2.5, PM10 et température d'un Paczkomat en direct, avec bouton d'actualisation.",
+        "de": "PM2,5, PM10 und Temperatur eines Paczkomaten live, mit Aktualisieren-Knopf.",
+        "es": "PM2.5, PM10 y temperatura de un Paczkomat en vivo, con botón de actualizar."
+      },
+      "icon": "wind",
+      "settings": [
+        {
+          "key": "locker",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Parcel locker",
+            "fr": "Paczkomat",
+            "de": "Paczkomat",
+            "es": "Paczkomat"
+          },
+          "required": false
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }
