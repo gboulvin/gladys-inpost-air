@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Added
 
 - InPost Air integration: PM2.5, PM10, temperature, humidity and pressure of InPost Paczkomat parcel lockers, read from the public InPost points API (cloud, Poland).
@@ -24,4 +26,5 @@ the notes of the version's GitHub Release.
 
 - The demonstration devices and the Open-Meteo example of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-inpost-air/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-inpost-air/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-inpost-air/releases/tag/v1.1.0
