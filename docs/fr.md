@@ -20,7 +20,7 @@ Chaque Paczkomat devient un appareil (`InPost Paczkomat <code>`) avec PM2.5, PM1
 
 - **Déclencheur** _Alerte qualité de l'air_ : se déclenche une fois quand les PM2.5 ou PM10 dépassent leur seuil (filtres : Paczkomat et polluant ; variables : polluant, valeur, seuil, code).
 - **Action** _Actualiser les données d'air_ : lit un Paczkomat immédiatement ; sorties PM2.5, PM10, température et niveau de qualité de l'air.
-- **Widget** _Qualité de l'air d'un Paczkomat_ : PM2.5, PM10 et température en direct, avec un bouton d'actualisation.
+- **Widget** _Qualité de l'air Paczkomat_ : PM2.5, PM10 et température en direct, avec un bouton d'actualisation.
 
 ## Aide
 
