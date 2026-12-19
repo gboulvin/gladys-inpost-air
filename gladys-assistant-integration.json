@@ -310,9 +310,9 @@
       "key": "air_quality",
       "label": {
         "en": "Locker air quality",
-        "fr": "Qualité de l'air d'un Paczkomat",
+        "fr": "Qualité de l'air Paczkomat",
         "de": "Luftqualität eines Paczkomaten",
-        "es": "Calidad del aire de un Paczkomat"
+        "es": "Calidad del aire Paczkomat"
       },
       "description": {
         "en": "Live PM2.5, PM10 and temperature of a parcel locker, with a refresh button.",

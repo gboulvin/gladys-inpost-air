@@ -20,7 +20,7 @@ Cada Paczkomat se convierte en un dispositivo (`InPost Paczkomat <código>`) con
 
 - **Disparador** _Alerta de calidad del aire_: salta una vez cuando las PM2.5 o PM10 superan su umbral (filtros: Paczkomat y contaminante; variables: contaminante, valor, umbral, código).
 - **Acción** _Actualizar datos del aire_: lee un Paczkomat al instante; salidas PM2.5, PM10, temperatura y nivel de calidad del aire.
-- **Widget** _Calidad del aire de un Paczkomat_: PM2.5, PM10 y temperatura en vivo, con botón de actualizar.
+- **Widget** _Calidad del aire Paczkomat_: PM2.5, PM10 y temperatura en vivo, con botón de actualizar.
 
 ## Ayuda
 
